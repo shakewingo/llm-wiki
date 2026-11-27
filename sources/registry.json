@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-27T09:12:31.079301+00:00",
+  "generated_at": "2026-11-27T09:30:43.265203+00:00",
   "scope_review": "provisional",
   "sources": [
     {
@@ -61,9 +61,7 @@
         "state-space-model",
         "swiglu-feed-forward-network",
         "tensor-parallelism",
-        "transformer-architecture",
-        "transformer-inference",
-        "transformer-inference-drills"
+        "transformer-architecture"
       ],
       "public": false,
       "status": "live",
@@ -1709,10 +1707,19 @@
       "content_updated_at": "2026-11-15T11:29:00.000Z",
       "latest_version_id": "2026-11-15T11:29:00.000Z",
       "last_ingested_version": "2026-11-15T11:29:00.000Z",
-      "last_ingested_at": "2026-11-27T09:12:28.710981+00:00",
+      "last_ingested_at": "2026-11-27T09:30:41.285685+00:00",
       "scope": "reference",
       "scope_reason": "Paper-reading notes with open questions; cite only verified claims.",
-      "concepts": [],
+      "concepts": [
+        "causal-encoder-decoder",
+        "dynamic-sparse-attention",
+        "engram-conditional-memory",
+        "kv-cache",
+        "manifold-constrained-hyper-connections",
+        "model-architecture-and-generation",
+        "model-architecture-drills",
+        "speculative-decoding"
+      ],
       "public": false,
       "status": "live",
       "api_version": "2026-03-11",
@@ -1751,10 +1758,19 @@
       "content_updated_at": "2026-11-02T12:48:00.000Z",
       "latest_version_id": "2026-11-02T12:48:00.000Z",
       "last_ingested_version": "2026-11-02T12:48:00.000Z",
-      "last_ingested_at": "2026-11-27T09:12:29.154137+00:00",
+      "last_ingested_at": "2026-11-27T09:30:40.683167+00:00",
       "scope": "core",
       "scope_reason": "Primary source for the harness comparison work; architecture vocabulary and cross-version method.",
-      "concepts": [],
+      "concepts": [
+        "agent-loop",
+        "agent-safety-boundaries",
+        "agent-systems-drills",
+        "context-compaction",
+        "harness-architectures",
+        "multi-agent-orchestration",
+        "retrieval-and-agent-systems",
+        "tool-use-function-calling"
+      ],
       "public": false,
       "status": "live",
       "api_version": "2026-03-11",
@@ -1772,10 +1788,13 @@
       "content_updated_at": "2026-11-25T09:53:00.000Z",
       "latest_version_id": "2026-11-25T09:53:00.000Z",
       "last_ingested_version": "2026-11-25T09:53:00.000Z",
-      "last_ingested_at": "2026-11-27T09:12:29.530785+00:00",
+      "last_ingested_at": "2026-11-27T09:30:42.149643+00:00",
       "scope": "reference",
       "scope_reason": "Product/architecture reading list for multi-agent systems; context rather than wiki body.",
-      "concepts": [],
+      "concepts": [
+        "agent-systems-drills",
+        "multi-agent-orchestration"
+      ],
       "public": false,
       "status": "live",
       "api_version": "2026-03-11",
@@ -1793,10 +1812,14 @@
       "content_updated_at": "2026-11-25T15:56:00.000Z",
       "latest_version_id": "2026-11-25T15:56:00.000Z",
       "last_ingested_version": "2026-11-25T15:56:00.000Z",
-      "last_ingested_at": "2026-11-27T09:12:29.936408+00:00",
+      "last_ingested_at": "2026-11-27T09:30:41.774953+00:00",
       "scope": "reference",
       "scope_reason": "Industry survey of realtime multimodal products; context rather than wiki body.",
-      "concepts": [],
+      "concepts": [
+        "full-duplex-speech-models",
+        "model-architecture-and-generation",
+        "multimodal-ai-systems"
+      ],
       "public": false,
       "status": "live",
       "api_version": "2026-03-11",
@@ -1833,10 +1856,12 @@
       "content_updated_at": "2026-11-23T10:35:00.000Z",
       "latest_version_id": "2026-11-23T10:35:00.000Z",
       "last_ingested_version": "2026-11-23T10:35:00.000Z",
-      "last_ingested_at": "2026-11-27T09:12:31.079279+00:00",
+      "last_ingested_at": "2026-11-27T09:30:43.265173+00:00",
       "scope": "reference",
       "scope_reason": "Interview question bank across foundations, SFT/LoRA, alignment, RAG.",
-      "concepts": [],
+      "concepts": [
+        "retrieval-augmented-generation"
+      ],
       "public": false,
       "status": "live",
       "api_version": "2026-03-11",

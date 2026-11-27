@@ -7,7 +7,7 @@ aliases: []
 level: mixed
 relations:
   prerequisites: [model-architecture-and-generation]
-sources: [yuque:145104004, yuque:145950470, yuque:181670371, yuque:260446359, yuque:260283661, notion:388cad4f-b605-8074-8c53-ff558a15beb0]
+sources: [yuque:145104004, yuque:145950470, yuque:181670371, yuque:260446359, yuque:260283661, notion:388cad4f-b605-8074-8c53-ff558a15beb0, notion:401cad4f-b605-8051-84f4-c17ffd2902e0]
 ---
 
 # Model Architecture Drills
@@ -53,6 +53,14 @@ learned projection before the down projection.
 An RNN repeatedly compresses into a hidden state; a Transformer keeps explicit KV
 history for direct lookup; a selective SSM maintains compact structured state whose
 dynamics depend on input. Compare parallelism, exact recall, and memory growth.
+
+## What does a causal encoder–decoder actually save?
+
+Projection work, not state. The lower half computes K/V once and hands the projected
+values up, so the upper half never re-derives them: prefill projection cost drops by
+roughly half while the stored cache keeps its full size. Sliding-window attention needs
+bounded replay to reconstruct history the reuse path never prefilled — that part is the
+real open question, not the speedup claim.
 
 <!-- BEGIN GENERATED OBSIDIAN LINKS -->
 ## Obsidian relationships

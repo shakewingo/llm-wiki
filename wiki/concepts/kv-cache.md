@@ -13,7 +13,7 @@ relations:
     - grouped-query-attention
     - multi-head-latent-attention
     - paged-attention
-sources: [yuque:145901413, yuque:279560513, notion:388cad4f-b605-8074-8c53-ff558a15beb0]
+sources: [yuque:145901413, yuque:279560513, notion:388cad4f-b605-8074-8c53-ff558a15beb0, notion:401cad4f-b605-8051-84f4-c17ffd2902e0]
 legacy_notion_id: 4c2cad4f-b605-8288-b810-81feb1817985
 ---
 
@@ -38,11 +38,20 @@ cache silently changes model output.
 but introduces memory growth and bandwidth pressure, so attention architecture and
 cache management determine serving capacity.”
 
+Precision and projection are separate levers on the same budget. Storing K/V in fewer
+bytes is the usual one — FP8 main cache, and in a 2026 release an FP4 main cache that
+halves both HBM footprint and offload traffic while the sliding-window branch stays at
+FP8. The other lever avoids computing the projection at all in half the stack: the lower
+half's projected K/V is handed to the upper half instead of being re-derived, which moves
+the prefill bill without shrinking the stored state. See
+[CED](causal-encoder-decoder.md).
+
 ## Sources
 
 - [LLaMA](https://www.yuque.com/shakewin/woezs0/avr5nrkaahavwdwv)
 - [Prompt Caching and Prefix Cache](https://www.yuque.com/shakewin/sysgq3/fddexv7e29h99vrl)
 - [Alisa’s book of LLMs](https://app.notion.com/p/388cad4fb60580748c53ff558a15beb0)
+- [DS V4.1-Flash Paper Reading](https://app.notion.com/p/DS-V4-1-Flash-Paper-Reading-401cad4fb605805184f4c17ffd2902e0)
 
 <!-- BEGIN GENERATED OBSIDIAN LINKS -->
 ## Obsidian relationships

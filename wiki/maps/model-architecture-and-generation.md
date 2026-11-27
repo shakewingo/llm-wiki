@@ -21,9 +21,11 @@ entry_points:
   - manifold-constrained-hyper-connections
   - recurrent-neural-network
   - state-space-model
+  - causal-encoder-decoder
+  - full-duplex-speech-models
 relations:
   prerequisites: [foundations, transformer-architecture]
-sources: [yuque:145104004, yuque:145950470, yuque:181670371, yuque:204005901, yuque:260446359, yuque:260283661, notion:388cad4f-b605-8074-8c53-ff558a15beb0]
+sources: [yuque:145104004, yuque:145950470, yuque:181670371, yuque:204005901, yuque:260446359, yuque:260283661, notion:388cad4f-b605-8074-8c53-ff558a15beb0, notion:401cad4f-b605-8051-84f4-c17ffd2902e0, notion:423cad4f-b605-807f-bdb6-ca60f48f9930]
 ---
 
 # Model Architecture and Generation Map
@@ -56,6 +58,12 @@ inference state, and long-range access. The concise tradeoff table is in
 [sequence-model families](../comparisons/sequence-model-families.md).
 
 Practice with [architecture drills](../interview/model-architecture-drills.md).
+
+Recent serving work moves the cost around rather than only shrinking it.
+[CED](../concepts/causal-encoder-decoder.md) reuses the lower half's projected K/V so the
+prefill projection is paid once, and [full-duplex speech models](../concepts/full-duplex-speech-models.md)
+show the same lesson for real-time audio: cascade, thinker–talker, and native duplex trade
+latency against naturalness, tool competence, and safety.
 
 <!-- BEGIN GENERATED OBSIDIAN LINKS -->
 ## Obsidian relationships

@@ -8,7 +8,7 @@ level: advanced
 relations:
   prerequisites: [self-attention, multi-head-latent-attention]
   affects: [kv-cache]
-sources: [yuque:267998961, yuque:241299652]
+sources: [yuque:267998961, yuque:241299652, notion:401cad4f-b605-8051-84f4-c17ffd2902e0]
 ---
 
 # Dynamic Sparse Attention
@@ -31,10 +31,21 @@ compute but irreversibly removes that evidence from the main attention calculati
 attention only on them. It reduces long-context compute and cache reads, but turns
 retrieval recall into a model-quality risk.”
 
+A hierarchical variant attacks the indexer instead of the attention. Recomputing top-k
+indices at every step is itself expensive, and deeper top-k sets tend to be constrained by
+shallower ones while clustering into regions. That permits a blockwise computation: score
+each block, keep its maximum and position, select the top-k blocks, then refine inside them.
+The coarse block set admits more candidates than the final top-k while removing most of the
+candidate scoring, and the hierarchy lets a deeper indexer reuse the shallower layer's
+candidates. Cache precision is the parallel lever here — quantisation-aware training for
+the indexer's q/k plus an FP4 main KV cache that halves HBM storage and offload traffic
+while the sliding-window branch keeps FP8.
+
 ## Sources
 
 - [DSA / CSA / HCA](https://www.yuque.com/shakewin/woezs0/kh0uap4zmflsimws)
 - [DeepSeek Paper Reading](https://www.yuque.com/shakewin/woezs0/agn9y7w2skcvzzrk)
+- [DS V4.1-Flash Paper Reading](https://app.notion.com/p/DS-V4-1-Flash-Paper-Reading-401cad4fb605805184f4c17ffd2902e0)
 
 <!-- BEGIN GENERATED OBSIDIAN LINKS -->
 ## Obsidian relationships

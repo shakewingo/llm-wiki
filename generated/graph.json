@@ -16,7 +16,8 @@
       "sources": [
         "yuque:263799689",
         "yuque:261725390",
-        "yuque:275632325"
+        "yuque:275632325",
+        "notion:40ccad4f-b605-8009-a432-e25646df9303"
       ],
       "path": "wiki/concepts/agent-loop.md"
     },
@@ -52,7 +53,8 @@
       ],
       "sources": [
         "yuque:275632325",
-        "yuque:263799689"
+        "yuque:263799689",
+        "notion:40ccad4f-b605-8009-a432-e25646df9303"
       ],
       "path": "wiki/concepts/agent-safety-boundaries.md"
     },
@@ -71,7 +73,9 @@
         "yuque:241262981",
         "yuque:261725390",
         "yuque:263799689",
-        "yuque:275632325"
+        "yuque:275632325",
+        "notion:40ccad4f-b605-8009-a432-e25646df9303",
+        "notion:423cad4f-b605-801d-ab93-c75e77cd03dc"
       ],
       "path": "wiki/interview/agent-systems-drills.md"
     },
@@ -226,6 +230,23 @@
       "path": "wiki/concepts/causal-attention.md"
     },
     {
+      "id": "causal-encoder-decoder",
+      "title": "Causal Encoder–Decoder (CED)",
+      "type": "concept",
+      "domains": [
+        "model-architecture",
+        "inference"
+      ],
+      "aliases": [
+        "CED",
+        "causal encoder decoder"
+      ],
+      "sources": [
+        "notion:401cad4f-b605-8051-84f4-c17ffd2902e0"
+      ],
+      "path": "wiki/concepts/causal-encoder-decoder.md"
+    },
+    {
       "id": "causal-structure-learning",
       "title": "Causal Structure Learning",
       "type": "concept",
@@ -291,7 +312,8 @@
       "sources": [
         "yuque:261725390",
         "yuque:263799689",
-        "yuque:275632325"
+        "yuque:275632325",
+        "notion:40ccad4f-b605-8009-a432-e25646df9303"
       ],
       "path": "wiki/concepts/context-compaction.md"
     },
@@ -516,7 +538,8 @@
       ],
       "sources": [
         "yuque:267998961",
-        "yuque:241299652"
+        "yuque:241299652",
+        "notion:401cad4f-b605-8051-84f4-c17ffd2902e0"
       ],
       "path": "wiki/concepts/dynamic-sparse-attention.md"
     },
@@ -549,7 +572,8 @@
         "Engram"
       ],
       "sources": [
-        "yuque:260446359"
+        "yuque:260446359",
+        "notion:401cad4f-b605-8051-84f4-c17ffd2902e0"
       ],
       "path": "wiki/concepts/engram-conditional-memory.md"
     },
@@ -641,6 +665,23 @@
         "notion:388cad4f-b605-8074-8c53-ff558a15beb0"
       ],
       "path": "wiki/interview/foundations-drills.md"
+    },
+    {
+      "id": "full-duplex-speech-models",
+      "title": "Full-Duplex Speech Models",
+      "type": "concept",
+      "domains": [
+        "multimodal",
+        "inference"
+      ],
+      "aliases": [
+        "realtime voice models",
+        "full-duplex voice"
+      ],
+      "sources": [
+        "notion:423cad4f-b605-807f-bdb6-ca60f48f9930"
+      ],
+      "path": "wiki/concepts/full-duplex-speech-models.md"
     },
     {
       "id": "fully-sharded-data-parallelism",
@@ -782,6 +823,23 @@
       "path": "wiki/concepts/grouped-query-attention.md"
     },
     {
+      "id": "harness-architectures",
+      "title": "Coding Agent Harness Architectures",
+      "type": "comparison",
+      "domains": [
+        "agent-systems",
+        "ai-engineering"
+      ],
+      "aliases": [
+        "harness engineering",
+        "agent harness comparison"
+      ],
+      "sources": [
+        "notion:40ccad4f-b605-8009-a432-e25646df9303"
+      ],
+      "path": "wiki/comparisons/harness-architectures.md"
+    },
+    {
       "id": "human-in-the-loop-agents",
       "title": "Human-in-the-Loop Agents",
       "type": "concept",
@@ -851,7 +909,8 @@
       "sources": [
         "yuque:145901413",
         "yuque:279560513",
-        "notion:388cad4f-b605-8074-8c53-ff558a15beb0"
+        "notion:388cad4f-b605-8074-8c53-ff558a15beb0",
+        "notion:401cad4f-b605-8051-84f4-c17ffd2902e0"
       ],
       "path": "wiki/concepts/kv-cache.md"
     },
@@ -906,7 +965,8 @@
         "hyper-connections"
       ],
       "sources": [
-        "yuque:260283661"
+        "yuque:260283661",
+        "notion:401cad4f-b605-8051-84f4-c17ffd2902e0"
       ],
       "path": "wiki/concepts/manifold-constrained-hyper-connections.md"
     },
@@ -1001,7 +1061,9 @@
         "yuque:204005901",
         "yuque:260446359",
         "yuque:260283661",
-        "notion:388cad4f-b605-8074-8c53-ff558a15beb0"
+        "notion:388cad4f-b605-8074-8c53-ff558a15beb0",
+        "notion:401cad4f-b605-8051-84f4-c17ffd2902e0",
+        "notion:423cad4f-b605-807f-bdb6-ca60f48f9930"
       ],
       "path": "wiki/maps/model-architecture-and-generation.md"
     },
@@ -1020,7 +1082,8 @@
         "yuque:181670371",
         "yuque:260446359",
         "yuque:260283661",
-        "notion:388cad4f-b605-8074-8c53-ff558a15beb0"
+        "notion:388cad4f-b605-8074-8c53-ff558a15beb0",
+        "notion:401cad4f-b605-8051-84f4-c17ffd2902e0"
       ],
       "path": "wiki/interview/model-architecture-drills.md"
     },
@@ -1077,7 +1140,9 @@
       ],
       "sources": [
         "yuque:241262981",
-        "yuque:275632325"
+        "yuque:275632325",
+        "notion:40ccad4f-b605-8009-a432-e25646df9303",
+        "notion:423cad4f-b605-801d-ab93-c75e77cd03dc"
       ],
       "path": "wiki/concepts/multi-agent-orchestration.md"
     },
@@ -1147,7 +1212,8 @@
         "yuque:181670371",
         "yuque:253935769",
         "yuque:213041038",
-        "notion:388cad4f-b605-8074-8c53-ff558a15beb0"
+        "notion:388cad4f-b605-8074-8c53-ff558a15beb0",
+        "notion:423cad4f-b605-807f-bdb6-ca60f48f9930"
       ],
       "path": "wiki/concepts/multimodal-ai-systems.md"
     },
@@ -1508,7 +1574,8 @@
         "yuque:241262981",
         "yuque:261725390",
         "yuque:263799689",
-        "yuque:275632325"
+        "yuque:275632325",
+        "notion:40ccad4f-b605-8009-a432-e25646df9303"
       ],
       "path": "wiki/maps/retrieval-and-agent-systems.md"
     },
@@ -1526,7 +1593,8 @@
       "sources": [
         "yuque:150979527",
         "yuque:253935769",
-        "yuque:213041038"
+        "yuque:213041038",
+        "notion:40ecad4f-b605-803f-9f44-fe97b06ebfbd"
       ],
       "path": "wiki/concepts/retrieval-augmented-generation.md"
     },
@@ -1729,7 +1797,8 @@
       "sources": [
         "yuque:267998979",
         "yuque:241299652",
-        "notion:388cad4f-b605-8074-8c53-ff558a15beb0"
+        "notion:388cad4f-b605-8074-8c53-ff558a15beb0",
+        "notion:401cad4f-b605-8051-84f4-c17ffd2902e0"
       ],
       "path": "wiki/concepts/speculative-decoding.md"
     },
@@ -1857,7 +1926,8 @@
       "sources": [
         "yuque:275632325",
         "yuque:263799689",
-        "yuque:230859031"
+        "yuque:230859031",
+        "notion:40ccad4f-b605-8009-a432-e25646df9303"
       ],
       "path": "wiki/concepts/tool-use-function-calling.md"
     },
@@ -2108,6 +2178,21 @@
     },
     {
       "source": "causal-attention",
+      "target": "self-attention",
+      "type": "prerequisites"
+    },
+    {
+      "source": "causal-encoder-decoder",
+      "target": "transformer-inference",
+      "type": "affects"
+    },
+    {
+      "source": "causal-encoder-decoder",
+      "target": "kv-cache",
+      "type": "prerequisites"
+    },
+    {
+      "source": "causal-encoder-decoder",
       "target": "self-attention",
       "type": "prerequisites"
     },
@@ -2462,6 +2547,16 @@
       "type": "prerequisites"
     },
     {
+      "source": "full-duplex-speech-models",
+      "target": "model-architecture-and-generation",
+      "type": "affects"
+    },
+    {
+      "source": "full-duplex-speech-models",
+      "target": "multimodal-ai-systems",
+      "type": "prerequisites"
+    },
+    {
       "source": "fully-sharded-data-parallelism",
       "target": "tensor-parallelism",
       "type": "contrasts_with"
@@ -2589,6 +2684,31 @@
     {
       "source": "grouped-query-attention",
       "target": "self-attention",
+      "type": "prerequisites"
+    },
+    {
+      "source": "harness-architectures",
+      "target": "agent-safety-boundaries",
+      "type": "affects"
+    },
+    {
+      "source": "harness-architectures",
+      "target": "multi-agent-orchestration",
+      "type": "affects"
+    },
+    {
+      "source": "harness-architectures",
+      "target": "agent-loop",
+      "type": "prerequisites"
+    },
+    {
+      "source": "harness-architectures",
+      "target": "context-compaction",
+      "type": "prerequisites"
+    },
+    {
+      "source": "harness-architectures",
+      "target": "tool-use-function-calling",
       "type": "prerequisites"
     },
     {

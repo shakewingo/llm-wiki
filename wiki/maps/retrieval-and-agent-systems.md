@@ -18,10 +18,11 @@ entry_points:
   - multi-agent-orchestration
   - human-in-the-loop-agents
   - agent-safety-boundaries
+  - harness-architectures
 relations:
   prerequisites: [transformer-architecture]
   enables: [root-cause-analysis]
-sources: [yuque:150979527, yuque:253935769, yuque:241262981, yuque:261725390, yuque:263799689, yuque:275632325]
+sources: [yuque:150979527, yuque:253935769, yuque:241262981, yuque:261725390, yuque:263799689, yuque:275632325, notion:40ccad4f-b605-8009-a432-e25646df9303]
 ---
 
 # Retrieval and Agent Systems Map
@@ -44,6 +45,11 @@ coordination, while [human approval](../concepts/human-in-the-loop-agents.md) an
 [safety boundaries](../concepts/agent-safety-boundaries.md) constrain consequences.
 
 Practice with [agent-system drills](../interview/agent-systems-drills.md).
+
+For how production systems actually compose these pieces, see
+[coding agent harness architectures](../comparisons/harness-architectures.md): seven
+subsystems, the distinction between the action loop and the goal-verification loop, and
+the evidence rules for comparing harnesses without turning the comparison into a ranking.
 
 <!-- BEGIN GENERATED OBSIDIAN LINKS -->
 ## Obsidian relationships
