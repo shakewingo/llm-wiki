@@ -31,6 +31,12 @@ REPORT = ROOT / "generated" / "reports" / "notion-sync-plan.json"
 URL_QUERY = re.compile(r'(https?://[^\s\)\]>"]+?)\?[^\s\)\]>"]*')
 
 
+# Child pages embedded in a database row are followed this many levels deep
+# (row = 0). Overridable per database record with `expand_depth` / `max_pages`.
+MAX_CHILD_DEPTH = 2
+MAX_PAGES_PER_DATABASE = 200
+
+
 def now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -134,11 +140,34 @@ def normalize_markdown(markdown: str) -> str:
     return URL_QUERY.sub(r"\1", markdown)
 
 
+CHILD_PAGE = re.compile(r'<page url="[^"]*?([0-9a-f]{32})"[^>]*>(.*?)</page>', re.S)
+
+
+def fetch_body(source_id: str) -> str:
+    parts = fetch_markdown_parts(page_id_for(source_id))
+    return "\n".join(normalize_markdown(part.get("markdown", "")) for part in parts)
+
+
+def hash_body(body: str) -> str:
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
 def content_hash(source_id: str) -> str:
     """Hash the page body only, ignoring volatile signed URLs."""
-    parts = fetch_markdown_parts(page_id_for(source_id))
-    body = "\n".join(normalize_markdown(part.get("markdown", "")) for part in parts)
-    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+    return hash_body(fetch_body(source_id))
+
+
+def child_pages(body: str) -> list[tuple[str, str]]:
+    """Child pages linked from a page body, as (source_id, title)."""
+    found: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for raw, title in CHILD_PAGE.findall(body):
+        source_id = f"notion:{canonical_uuid(raw)}"
+        if source_id in seen:
+            continue
+        seen.add(source_id)
+        found.append((source_id, re.sub(r"\s+", " ", title).strip()))
+    return found
 
 
 def read_registry() -> dict[str, Any]:
@@ -208,16 +237,16 @@ def new_page_record(
     title: str,
     page: dict[str, Any],
     database: dict[str, Any],
+    parent: tuple[str, str] | None = None,
 ) -> dict[str, Any]:
     page_id = source_id.partition(":")[2]
     version = page.get("last_edited_time")
-    return {
+    record: dict[str, Any] = {
         "source_id": source_id,
         "provider": "notion",
         "knowledge_base": database.get("knowledge_base")
         or f"collection://{data_source_id_for(database['source_id'])}",
         "knowledge_base_name": database.get("title"),
-        "parent_db": database["source_id"],
         "slug": slugify(title, page_id),
         "title": title,
         "url": page.get("url")
@@ -227,13 +256,22 @@ def new_page_record(
         "last_ingested_version": None,
         "last_ingested_at": None,
         "scope": "unreviewed",
-        "scope_reason": "Discovered through its Notion database source; review before it can update wiki pages.",
+        "scope_reason": "Discovered automatically; review before it can update wiki pages.",
         "concepts": [],
         "public": False,
         "status": "live",
         "api_version": API_VERSION,
         "content_hash": None,
     }
+    if parent is None:
+        record["parent_db"] = database["source_id"]
+    else:
+        # A nested page is not a database row: pointing knowledge_base at the
+        # collection would make removal detection treat it as one.
+        record["parent_page"] = parent[0]
+        record["knowledge_base"] = f"page://{parent[0].partition(':')[2]}"
+        record["knowledge_base_name"] = parent[1]
+    return record
 
 
 def page_change(
@@ -277,6 +315,7 @@ def plan(write_report: bool) -> dict[str, Any]:
     registry = read_registry()
     by_source = {record["source_id"]: record for record in notion_records(registry)}
     changes: list[dict[str, Any]] = []
+    warnings: list[str] = []
     created: list[dict[str, Any]] = []
     handled: set[str] = set()
 
@@ -304,12 +343,61 @@ def plan(write_report: bool) -> dict[str, Any]:
             if page.get("in_trash") or page.get("archived"):
                 continue
             live[f"notion:{page['id']}"] = page
-        for source_id, page in sorted(live.items()):
+
+        # Breadth-first walk: each database row, then the pages it embeds.
+        # Bodies are already fetched for hashing, so child discovery is free.
+        queue: list[tuple[str, int, str | None, dict[str, Any] | None, tuple[str, str] | None]] = [
+            (source_id, 0, page_title(page), page, None)
+            for source_id, page in sorted(live.items())
+        ]
+        visited: set[str] = set()
+        budget = int(database.get("max_pages", MAX_PAGES_PER_DATABASE))
+        max_depth = int(database.get("expand_depth", MAX_CHILD_DEPTH))
+        while queue:
+            source_id, depth, title, row, parent = queue.pop(0)
+            if source_id in visited:
+                continue
+            if len(visited) >= budget:
+                warnings.append(
+                    f"{database_source}: stopped after {budget} pages (max_pages)"
+                )
+                break
+            visited.add(source_id)
             handled.add(source_id)
-            title = page_title(page) or "(untitled)"
             record = by_source.get(source_id)
+            try:
+                body = fetch_body(source_id)
+                live_hash = hash_body(body)
+            except urllib.error.HTTPError as exc:
+                if exc.code not in {403, 404}:
+                    raise
+                live_hash = None
+                body = ""
+            if depth < max_depth and body:
+                for child_id, child_title in child_pages(body):
+                    if child_id not in visited:
+                        queue.append(
+                            (
+                                child_id,
+                                depth + 1,
+                                child_title,
+                                None,
+                                (source_id, page_title(row) if row else title or ""),
+                            )
+                        )
             if record is None:
-                record = new_page_record(source_id, title, page, database)
+                if row is None:
+                    try:
+                        row = retrieve_page(source_id)
+                    except urllib.error.HTTPError as exc:
+                        if exc.code not in {403, 404}:
+                            raise
+                        continue
+                    title = page_title(row) or title
+                display = (title or "(untitled)").strip() or "(untitled)"
+                record = new_page_record(
+                    source_id, display, row, database, parent=parent
+                )
                 by_source[source_id] = record
                 created.append(record)
                 changes.append(
@@ -317,24 +405,22 @@ def plan(write_report: bool) -> dict[str, Any]:
                         "source_id": source_id,
                         "change": ["new"],
                         "scope": record["scope"],
-                        "title": title,
-                        "latest_version_id": page.get("last_edited_time"),
+                        "title": display,
+                        "depth": depth,
+                        "latest_version_id": record.get("latest_version_id"),
                         "affected_pages": [],
                     }
                 )
                 continue
             if record.get("scope") == "excluded":
                 continue
-            try:
-                live_hash = content_hash(source_id)
-            except urllib.error.HTTPError as exc:
-                if exc.code not in {403, 404}:
-                    raise
-                live_hash = None
-            change = page_change(
-                record, source_id, title, page.get("last_edited_time"), live_hash
-            )
+            live_title = title or record.get("title")
+            if row is not None:
+                live_title = page_title(row) or live_title
+            live_version = (row or {}).get("last_edited_time")
+            change = page_change(record, source_id, live_title, live_version, live_hash)
             if change:
+                change["depth"] = depth
                 changes.append(change)
         for source_id, record in sorted(by_source.items()):
             if source_id in live or source_id in handled:
@@ -399,6 +485,7 @@ def plan(write_report: bool) -> dict[str, Any]:
         "provider": "notion",
         "api_version": API_VERSION,
         "changes": changes,
+        "warnings": warnings,
         "change_count": len(changes),
     }
     if write_report:
