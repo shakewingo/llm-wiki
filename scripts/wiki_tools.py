@@ -34,6 +34,9 @@ SOURCE_ID_PATTERNS = {
     "notion": re.compile(
         r"^notion:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     ),
+    "notion-db": re.compile(
+        r"^notion-db:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    ),
 }
 RELATION_LABELS = {
     "prerequisites": "Prerequisites",

@@ -42,18 +42,15 @@ def token() -> str:
     return value
 
 
-def api_get(path: str, query: dict[str, Any] | None = None) -> dict[str, Any]:
-    url = API + path
-    if query:
-        url += "?" + urllib.parse.urlencode(query)
-    request = urllib.request.Request(
-        url,
-        headers={
-            "Authorization": f"Bearer {token()}",
-            "Notion-Version": API_VERSION,
-            "User-Agent": "llm-wiki-sync/1",
-        },
-    )
+def headers() -> dict[str, str]:
+    return {
+        "Authorization": f"Bearer {token()}",
+        "Notion-Version": API_VERSION,
+        "User-Agent": "llm-wiki-sync/1",
+    }
+
+
+def send(request: urllib.request.Request) -> dict[str, Any]:
     for attempt in range(4):
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
@@ -66,11 +63,36 @@ def api_get(path: str, query: dict[str, Any] | None = None) -> dict[str, Any]:
     raise RuntimeError("Notion request retry loop exited unexpectedly")
 
 
+def api_get(path: str, query: dict[str, Any] | None = None) -> dict[str, Any]:
+    url = API + path
+    if query:
+        url += "?" + urllib.parse.urlencode(query)
+    return send(urllib.request.Request(url, headers=headers()))
+
+
+def api_post(path: str, body: dict[str, Any]) -> dict[str, Any]:
+    request = urllib.request.Request(
+        API + path,
+        data=json.dumps(body).encode("utf-8"),
+        method="POST",
+        headers={**headers(), "Content-Type": "application/json"},
+    )
+    return send(request)
+
+
+def canonical_uuid(value: str) -> str:
+    """Notion accepts 32 hex chars in URLs but requires 8-4-4-4-12 in API paths."""
+    raw = value.replace("-", "")
+    if len(raw) != 32:
+        raise RuntimeError(f"not a 32-character Notion id: {value}")
+    return f"{raw[0:8]}-{raw[8:12]}-{raw[12:16]}-{raw[16:20]}-{raw[20:32]}"
+
+
 def page_id_for(source_id: str) -> str:
     provider, separator, page_id = source_id.partition(":")
     if provider != "notion" or not separator or not page_id:
         raise RuntimeError(f"not a Notion source ID: {source_id}")
-    return page_id
+    return canonical_uuid(page_id)
 
 
 def page_title(page: dict[str, Any]) -> str:
@@ -135,10 +157,207 @@ def notion_records(registry: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+def database_records(registry: dict[str, Any]) -> list[dict[str, Any]]:
+    return [
+        item for item in registry["sources"] if item.get("provider") == "notion-db"
+    ]
+
+
+def data_source_id_for(source_id: str) -> str:
+    provider, separator, data_source = source_id.partition(":")
+    if provider != "notion-db" or not separator or not data_source:
+        raise RuntimeError(f"not a Notion database source ID: {source_id}")
+    return data_source
+
+
+def query_data_source(data_source_id: str) -> list[dict[str, Any]]:
+    """Enumerate every row of a Notion data source, ignoring view filters."""
+    results: list[dict[str, Any]] = []
+    cursor = None
+    while True:
+        body: dict[str, Any] = {"page_size": 100}
+        if cursor:
+            body["start_cursor"] = cursor
+        payload = api_post(f"/data_sources/{data_source_id}/query", body)
+        results.extend(payload.get("results") or [])
+        if not payload.get("has_more"):
+            break
+        cursor = payload.get("next_cursor")
+        if not cursor:
+            break
+        time.sleep(0.35)
+    return results
+
+
+def slugify(title: str, page_id: str) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    return base or f"notion-{page_id.replace('-', '')[:8]}"
+
+
+def record_belongs_to(record: dict[str, Any], database_source_id: str) -> bool:
+    if record.get("parent_db") == database_source_id:
+        return True
+    if record.get("provider") != "notion":
+        return False
+    collection = f"collection://{data_source_id_for(database_source_id)}"
+    return record.get("knowledge_base") == collection
+
+
+def new_page_record(
+    source_id: str,
+    title: str,
+    page: dict[str, Any],
+    database: dict[str, Any],
+) -> dict[str, Any]:
+    page_id = source_id.partition(":")[2]
+    version = page.get("last_edited_time")
+    return {
+        "source_id": source_id,
+        "provider": "notion",
+        "knowledge_base": database.get("knowledge_base")
+        or f"collection://{data_source_id_for(database['source_id'])}",
+        "knowledge_base_name": database.get("title"),
+        "parent_db": database["source_id"],
+        "slug": slugify(title, page_id),
+        "title": title,
+        "url": page.get("url")
+        or f"https://app.notion.com/p/{page_id.replace('-', '')}",
+        "content_updated_at": version,
+        "latest_version_id": version,
+        "last_ingested_version": None,
+        "last_ingested_at": None,
+        "scope": "unreviewed",
+        "scope_reason": "Discovered through its Notion database source; review before it can update wiki pages.",
+        "concepts": [],
+        "public": False,
+        "status": "live",
+        "api_version": API_VERSION,
+        "content_hash": None,
+    }
+
+
+def page_change(
+    record: dict[str, Any],
+    source_id: str,
+    live_title: str | None,
+    live_version: str | None,
+    live_hash: str | None,
+) -> dict[str, Any] | None:
+    kinds = []
+    if live_title and live_title != record.get("title"):
+        kinds.append("renamed")
+    stored_hash = record.get("content_hash")
+    if live_hash is not None:
+        if stored_hash:
+            # Body hash is authoritative: property-only edits (tags, status,
+            # doc type) bump last_edited_time but not the body.
+            if live_hash != stored_hash:
+                kinds.append("content-changed")
+        elif record.get("last_ingested_version") is None:
+            # Registered but never ingested: surface it as pending review.
+            kinds.append("new")
+        elif live_version != record.get("last_ingested_version"):
+            # Legacy record without a stored hash: fall back to the timestamp
+            # comparison until the next acknowledge.
+            kinds.append("content-changed")
+    if not kinds:
+        return None
+    return {
+        "source_id": source_id,
+        "change": kinds,
+        "scope": record.get("scope"),
+        "title": live_title or record.get("title"),
+        "latest_version_id": live_version,
+        "content_hash": live_hash,
+        "affected_pages": record.get("concepts", []),
+    }
+
+
 def plan(write_report: bool) -> dict[str, Any]:
-    changes = []
-    for record in notion_records(read_registry()):
-        source_id = record["source_id"]
+    registry = read_registry()
+    by_source = {record["source_id"]: record for record in notion_records(registry)}
+    changes: list[dict[str, Any]] = []
+    created: list[dict[str, Any]] = []
+    handled: set[str] = set()
+
+    for database in database_records(registry):
+        if database.get("scope") == "excluded":
+            continue
+        database_source = database["source_id"]
+        try:
+            rows = query_data_source(data_source_id_for(database_source))
+        except urllib.error.HTTPError as exc:
+            if exc.code not in {403, 404}:
+                raise
+            changes.append(
+                {
+                    "source_id": database_source,
+                    "change": ["inaccessible-or-deleted"],
+                    "http_status": exc.code,
+                    "title": database.get("title"),
+                    "affected_pages": [],
+                }
+            )
+            continue
+        live: dict[str, dict[str, Any]] = {}
+        for page in rows:
+            if page.get("in_trash") or page.get("archived"):
+                continue
+            live[f"notion:{page['id']}"] = page
+        for source_id, page in sorted(live.items()):
+            handled.add(source_id)
+            title = page_title(page) or "(untitled)"
+            record = by_source.get(source_id)
+            if record is None:
+                record = new_page_record(source_id, title, page, database)
+                by_source[source_id] = record
+                created.append(record)
+                changes.append(
+                    {
+                        "source_id": source_id,
+                        "change": ["new"],
+                        "scope": record["scope"],
+                        "title": title,
+                        "latest_version_id": page.get("last_edited_time"),
+                        "affected_pages": [],
+                    }
+                )
+                continue
+            if record.get("scope") == "excluded":
+                continue
+            try:
+                live_hash = content_hash(source_id)
+            except urllib.error.HTTPError as exc:
+                if exc.code not in {403, 404}:
+                    raise
+                live_hash = None
+            change = page_change(
+                record, source_id, title, page.get("last_edited_time"), live_hash
+            )
+            if change:
+                changes.append(change)
+        for source_id, record in sorted(by_source.items()):
+            if source_id in live or source_id in handled:
+                continue
+            if not record_belongs_to(record, database_source):
+                continue
+            handled.add(source_id)
+            if record.get("scope") == "excluded":
+                continue
+            changes.append(
+                {
+                    "source_id": source_id,
+                    "change": ["removed-from-database"],
+                    "scope": record.get("scope"),
+                    "title": record.get("title"),
+                    "affected_pages": record.get("concepts", []),
+                }
+            )
+
+    # Standalone page sources that are not covered by a database source.
+    for source_id, record in sorted(by_source.items()):
+        if source_id in handled or record.get("scope") == "excluded":
+            continue
         try:
             page = retrieve_page(source_id)
         except urllib.error.HTTPError as exc:
@@ -147,47 +366,34 @@ def plan(write_report: bool) -> dict[str, Any]:
             changes.append(
                 {
                     "source_id": source_id,
-                    "change": "inaccessible-or-deleted",
+                    "change": ["inaccessible-or-deleted"],
                     "http_status": exc.code,
                     "title": record.get("title"),
                     "affected_pages": record.get("concepts", []),
                 }
             )
             continue
-        kinds = []
-        live_title = page_title(page)
-        live_version = page.get("last_edited_time")
-        if live_title and live_title != record.get("title"):
-            kinds.append("renamed")
         try:
             live_hash = content_hash(source_id)
         except urllib.error.HTTPError as exc:
             if exc.code not in {403, 404}:
                 raise
             live_hash = None
-        stored_hash = record.get("content_hash")
-        if live_hash is not None:
-            if stored_hash:
-                # Body hash is authoritative: property-only edits (tags,
-                # status, doc type) bump last_edited_time but not the body.
-                if live_hash != stored_hash:
-                    kinds.append("content-changed")
-            elif live_version != record.get("last_ingested_version"):
-                # Legacy record without a stored hash: fall back to the
-                # timestamp comparison until the next acknowledge.
-                kinds.append("content-changed")
-        if kinds:
-            changes.append(
-                {
-                    "source_id": source_id,
-                    "change": kinds,
-                    "scope": record.get("scope"),
-                    "title": live_title or record.get("title"),
-                    "latest_version_id": live_version,
-                    "content_hash": live_hash,
-                    "affected_pages": record.get("concepts", []),
-                }
-            )
+        change = page_change(
+            record,
+            source_id,
+            page_title(page),
+            page.get("last_edited_time"),
+            live_hash,
+        )
+        if change:
+            changes.append(change)
+
+    if created:
+        registry["sources"].extend(created)
+        registry["generated_at"] = now()
+        atomic_write_registry(registry)
+
     result = {
         "planned_at": now(),
         "provider": "notion",
