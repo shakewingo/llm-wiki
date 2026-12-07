@@ -2,15 +2,18 @@
 # LLM Wiki daily check wrapper
 # 1. Reads YUQUE_API_KEY and NOTION_API_KEY from the process environment.
 # 2. Runs both provider sync plans and prints their JSON to stdout.
-# 3. If there are local git changes not yet pushed (e.g. from an approved
-#    update applied earlier in the session), commits and pushes them to
-#    the private GitHub repo shakewingo/llm-wiki.
+# 3. Refreshes generated/graph.json and the public site snapshot
+#    (generated/site/llm-wiki.json), then commits and pushes local changes
+#    to the private GitHub repo shakewingo/llm-wiki.
+# 4. Publishes the same snapshot to the personal site repo, which redeploys
+#    shakewingo.github.io/garden/ via its own GitHub Actions workflow.
 #
 # This script NEVER applies wiki content changes on its own — it only
-# reports the sync plan and syncs already-committed/staged local changes
-# to the remote. Content updates always require explicit user approval
-# performed interactively (editing pages, running wiki_tools.py, then
-# the matching provider's `acknowledge` command).
+# reports the sync plan, refreshes derived artifacts, and syncs
+# already-committed/staged local changes to the remotes. Content updates
+# always require explicit user approval performed interactively (editing
+# pages, running wiki_tools.py, then the matching provider's `acknowledge`
+# command).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -23,6 +26,16 @@ python3 scripts/sync_yuque.py plan
 
 echo "=== Notion sync plan ==="
 python3 scripts/sync_notion.py plan
+
+echo "=== graph refresh ==="
+if ! python3 scripts/wiki_tools.py graph; then
+    echo "graph: FAILED — site export will use the existing generated/graph.json"
+fi
+
+echo "=== site export ==="
+if ! node scripts/export_site.mjs; then
+    echo "site-export: FAILED — site snapshot not refreshed"
+fi
 
 echo "=== git sync ==="
 if [ -n "$(git status --porcelain)" ]; then
@@ -40,4 +53,9 @@ else
     else
         echo "no-op: no local changes, nothing to push"
     fi
+fi
+
+echo "=== site sync ==="
+if ! bash scripts/sync_site.sh; then
+    echo "site-sync: FAILED (see output above)"
 fi
