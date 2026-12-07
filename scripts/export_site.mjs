@@ -194,11 +194,17 @@ nodes.forEach((n) => {
   n.y = Math.round(80 + ((n.y - minY) / (maxY - minY || 1)) * 640);
 });
 
+// Publish the last commit that actually changed wiki content, never HEAD:
+// daily_check.sh commits derived artifacts too, so HEAD would drift every run
+// and force a pointless site commit + deploy each day.
+const contentCommit = git("log", "-1", "--format=%H", "--",
+  "wiki", "generated/graph.json", "sources/registry.json") || git("rev-parse", "HEAD");
+
 const data = {
   schemaVersion: 1,
   knowledgeBases,
   repository: "https://github.com/shakewingo/llm-wiki",
-  commit: git("rev-parse", "HEAD"),
+  commit: contentCommit,
   updatedAt: git("log", "-1", "--format=%cI", "--", "wiki", "generated/graph.json", "sources/registry.json"),
   // Which sources a note body may cite. Structural only — unique providers /
   // namespaces, no titles, URLs, registry paths or private records.
