@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-27T09:30:43.265203+00:00",
+  "generated_at": "2026-12-26T01:18:43.894411+00:00",
   "scope_review": "provisional",
   "sources": [
     {
@@ -341,9 +341,9 @@
       "slug": "kurmygcgi69wb5kv",
       "title": "Retrieval Augmented Generation (RAG）",
       "url": "https://www.yuque.com/shakewin/woezs0/kurmygcgi69wb5kv",
-      "content_updated_at": "2025-12-02T07:36:47.000Z",
-      "latest_version_id": 3598305150,
-      "last_ingested_version": 3598305150,
+      "content_updated_at": "2026-12-06T10:25:05.000Z",
+      "latest_version_id": 4144370247,
+      "last_ingested_version": 4144370247,
       "scope": "core",
       "scope_reason": "Direct AI/LLM concept material; provisional pending user review.",
       "concepts": [
@@ -355,7 +355,8 @@
       ],
       "public": true,
       "status": 1,
-      "word_count": 199
+      "word_count": 199,
+      "last_ingested_at": "2026-12-26T01:18:37.069946+00:00"
     },
     {
       "source_id": "yuque:168068842",
@@ -861,9 +862,9 @@
       "slug": "fvhczuilmmhpf6t4",
       "title": "Knowledge Puzzle",
       "url": "https://www.yuque.com/shakewin/woezs0/fvhczuilmmhpf6t4",
-      "content_updated_at": "2026-08-18T03:45:12.000Z",
-      "latest_version_id": 4010265334,
-      "last_ingested_version": 4010265334,
+      "content_updated_at": "2026-12-02T03:11:09.000Z",
+      "latest_version_id": 4139652731,
+      "last_ingested_version": 4139652731,
       "scope": "core",
       "scope_reason": "Direct AI/LLM concept material; provisional pending user review.",
       "concepts": [
@@ -887,7 +888,8 @@
       ],
       "public": true,
       "status": 1,
-      "word_count": 2158
+      "word_count": 2158,
+      "last_ingested_at": "2026-12-26T01:18:42.271663+00:00"
     },
     {
       "source_id": "yuque:245761150",
@@ -1853,10 +1855,10 @@
       "slug": "tech-interview-questions",
       "title": "Tech Interview Questions",
       "url": "https://app.notion.com/p/Tech-Interview-Questions-40ecad4fb605803f9f44fe97b06ebfbd",
-      "content_updated_at": "2026-11-23T10:35:00.000Z",
-      "latest_version_id": "2026-11-23T10:35:00.000Z",
-      "last_ingested_version": "2026-11-23T10:35:00.000Z",
-      "last_ingested_at": "2026-11-27T09:30:43.265173+00:00",
+      "content_updated_at": "2026-12-06T10:44:00.000Z",
+      "latest_version_id": "2026-12-06T10:44:00.000Z",
+      "last_ingested_version": "2026-12-06T10:44:00.000Z",
+      "last_ingested_at": "2026-12-26T01:18:43.894384+00:00",
       "scope": "reference",
       "scope_reason": "Interview question bank across foundations, SFT/LoRA, alignment, RAG.",
       "concepts": [
@@ -1865,7 +1867,7 @@
       "public": false,
       "status": "live",
       "api_version": "2026-03-11",
-      "content_hash": "21611d5047d453c7e2aac5134c4adc0e5d991efce15de03eca38ea920bf42a96"
+      "content_hash": "589c4680b5a540aa80c6647d1ce727382948f85ad21f6b961419c90b4ab72786"
     }
   ]
 }

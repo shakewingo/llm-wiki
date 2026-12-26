@@ -8,7 +8,7 @@ level: foundational
 relations:
   prerequisites: [neural-network-computation]
   enables: [deep-learning-optimization, llm-compute-and-memory-accounting]
-sources: [notion:388cad4f-b605-8074-8c53-ff558a15beb0, yuque:222458626]
+sources: [notion:388cad4f-b605-8074-8c53-ff558a15beb0, yuque:222458626, yuque:245719568]
 ---
 
 # Backpropagation and Automatic Differentiation
@@ -27,6 +27,14 @@ missing forward segments during backward, exchanging extra compute for lower mem
 Gradient checking with centered finite differences is useful for small tests, but
 it scales poorly and is sensitive to step size and floating-point error.
 
+Three ways to stop gradient flow are not interchangeable. `detach()` cuts the graph at
+that tensor, so the whole upstream subgraph loses gradients; `requires_grad=False`
+freezes a single leaf — the graph still builds, other gradients still flow, and that
+parameter's `.grad` stays None; `torch.no_grad()` skips graph construction in the
+forward pass entirely, which is for inference and saves memory. Freeze parameters with
+`requires_grad=False`, stop a gradient path with `detach()`, run inference under
+`no_grad()`.
+
 ## Interview answer
 
 “Backprop is reverse-mode autodiff over a computation graph. It multiplies upstream
@@ -37,6 +45,7 @@ activations; checkpointing saves memory by recomputing some of them.”
 
 - [Alisa’s book of LLMs](https://app.notion.com/p/388cad4fb60580748c53ff558a15beb0)
 - [Deep Learning with PyTorch](https://www.yuque.com/shakewin/fidaqi/rwg53sz1y5tcidkw)
+- [Knowledge Puzzle](https://www.yuque.com/shakewin/woezs0/fvhczuilmmhpf6t4)
 
 <!-- BEGIN GENERATED OBSIDIAN LINKS -->
 ## Obsidian relationships

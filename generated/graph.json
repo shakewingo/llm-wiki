@@ -172,7 +172,8 @@
       ],
       "sources": [
         "notion:388cad4f-b605-8074-8c53-ff558a15beb0",
-        "yuque:222458626"
+        "yuque:222458626",
+        "yuque:245719568"
       ],
       "path": "wiki/concepts/backpropagation-and-autodiff.md"
     },
@@ -1764,7 +1765,9 @@
         "sparse matrix"
       ],
       "sources": [
-        "yuque:224766388"
+        "yuque:224766388",
+        "yuque:150979527",
+        "yuque:245719568"
       ],
       "path": "wiki/concepts/sparse-representations.md"
     },
@@ -2040,7 +2043,8 @@
       ],
       "sources": [
         "yuque:150979527",
-        "yuque:253935769"
+        "yuque:253935769",
+        "notion:40ecad4f-b605-803f-9f44-fe97b06ebfbd"
       ],
       "path": "wiki/concepts/vector-database.md"
     }

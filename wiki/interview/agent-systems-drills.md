@@ -59,6 +59,22 @@ and an independent process is not permission isolation. Ask what is forked versu
 whether a child can widen tool permissions, whether cancellation propagates, how
 concurrent edits to one file are arbitrated, and who verifies the merged result.
 
+## Hybrid retrieval: what does each side own, and why fuse by rank?
+
+Dense embeddings own paraphrase and spoken-style recall but blur exact tokens; sparse
+BM25 owns rare tokens, product codes and abbreviations but misses rewrites. Hence hybrid,
+fused by reciprocal rank — it needs no score normalization and no fitted weight, whereas
+linear fusion must min-max unbounded BM25 scores (one outlier flattens the rest) and a
+mixing alpha that does not transfer across datasets. Validate on a query set, not by
+intuition.
+
+## HNSW or IVF-PQ?
+
+HNSW when the vectors fit in RAM, recall must be near-exact, and writes are incremental;
+IVF-PQ at billion scale when memory dominates and recall 0.8–0.9 with a raw-vector
+rerank is acceptable. Compressed HNSW and DiskANN sit in between. The dials differ: ef /
+ef_search for HNSW, nprobe and block count for IVF-PQ.
+
 <!-- BEGIN GENERATED OBSIDIAN LINKS -->
 ## Obsidian relationships
 
